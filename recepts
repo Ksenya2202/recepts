@@ -1,0 +1,39 @@
+from django.shortcuts import render
+from django.http import HttpResponse
+
+DATA = {
+    'omlet': {
+        'яйца, шт': 2,
+        'молоко, л': 0.1,
+        'соль, ч.л.': 0.5,
+},
+}
+def recipe_view(request, dish):
+    recipe = DATA.get(dish)
+    if recipe is None:
+        return HttpResponse('Блюдо не найдено', status=404)
+        servings = request.GET.get('servings')
+    multiplier = 1
+    if servings:
+        try:
+            multiplier = int(servings)
+            if multiplier <= 0:
+                multiplier = 1
+        except ValueError:
+            multiplier = 1
+
+    scaled_recipe = {
+        ingredient: amount * multiplier
+        for ingredient, amount in recipe.items()
+    }
+
+    context = {
+        'recipe': scaled_recipe
+    }
+
+from django.urls import path
+from . import views
+urlpatterns = [
+    path('<str:dish>/', views.recipe_view, name='recipe')
+
+    return render(request, 'calculator/index.html', context)
